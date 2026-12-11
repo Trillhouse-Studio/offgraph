@@ -1,0 +1,4 @@
+#!/bin/sh
+# `gt` updates itself in the background with `npm` or `brew`, and its command is
+# gone for a moment while it does. Keep that out of the tests.
+exit 0

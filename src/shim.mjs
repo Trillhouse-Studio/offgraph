@@ -1,6 +1,19 @@
 // The `gt` wrapper. It sits before the real `gt` on PATH, sends `submit` and
 // `sync` to offgraph, and passes every other command through.
-import { accessSync, chmodSync, constants, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import {
+  accessSync,
+  chmodSync,
+  closeSync,
+  constants,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -80,7 +93,15 @@ function isExecutable(file) {
   }
 }
 
-const isShim = (file) => readFileSync(file).subarray(0, 200).includes(MARKER);
+/** Reads only the start: the real `gt` is a large binary. */
+function isShim(file) {
+  const start = Buffer.alloc(200);
+  const handle = openSync(file, "r");
+  readSync(handle, start);
+  closeSync(handle);
+  return start.includes(MARKER);
+}
+
 const gtFiles = () =>
   (process.env.PATH ?? "")
     .split(path.delimiter)

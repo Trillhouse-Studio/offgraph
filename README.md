@@ -81,7 +81,7 @@ It is careful with your work:
 
 Graphite keeps the parent of each branch in `.git/.graphite_metadata.db`. offgraph reads that file, never writes to it, and uses `git`, `gh` and the local `gt` commands for the rest.
 
-The format of that file is private to Graphite, so an update of `gt` can break offgraph. It then stops with an error before it changes anything. GitHub's stacked pull requests are also new, and their API can change.
+The format of that file is private to Graphite, so a new version of `gt` can break offgraph, and `gt` installed with npm updates itself in the background. The tests run each day with the newest `gt` to find this early. When offgraph cannot read the file, it stops with an error before it changes anything. GitHub's stacked pull requests are also new, and their API can change.
 
 The remote is `origin`. To use another one, run `git config offgraph.remote <name>`.
 

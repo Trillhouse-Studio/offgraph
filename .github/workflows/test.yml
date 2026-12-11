@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "0 6 * * *"
 permissions:
   contents: read
 jobs:
@@ -12,6 +14,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         node: [22, 24]
+        gt: ["1.8.6"]
+        # `gt` updates itself, so users run the newest one. Find a format change here first.
+        include:
+          - { os: ubuntu-latest, node: 24, gt: latest }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -19,5 +25,5 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       # The tests run the real Graphite CLI. It needs no login for local commands.
-      - run: npm install --global @withgraphite/graphite-cli@1.8.6
+      - run: npm install --global @withgraphite/graphite-cli@${{ matrix.gt }}
       - run: npm test

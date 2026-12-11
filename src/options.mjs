@@ -56,6 +56,8 @@ export const SUBMIT = {
     branch: value(),
     // offgraph never opens an editor, so `gt submit -n` already gets what it asks for.
     "no-edit": flag("n"),
+    // offgraph compares with the trunk on the remote, so a local one that is behind is no problem.
+    "ignore-out-of-sync-trunk": flag(),
   },
   unsupported: {
     edit: flag("e"),
@@ -71,6 +73,7 @@ export const SUBMIT = {
     comment: value(),
     cli: flag(),
     web: flag("w"),
+    "target-trunk": value(),
   },
 };
 

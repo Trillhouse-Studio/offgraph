@@ -97,4 +97,4 @@ The tests use the real `git` and `gt` in temporary repos, with a stand-in for `g
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © Trillhouse Studio

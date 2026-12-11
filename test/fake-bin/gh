@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+// A stand-in for `gh` that keeps its pull requests and stacks in a JSON file.
+import fs from "node:fs";
+import { execFileSync } from "node:child_process";
+const file = process.env.FAKE_GH_STATE;
+const state = JSON.parse(fs.readFileSync(file, "utf8"));
+const args = process.argv.slice(2);
+const line = args.join(" ");
+const option = (name) => args[args.indexOf(name) + 1];
+const save = () => fs.writeFileSync(file, JSON.stringify(state));
+const headOf = (branch) => {
+  try {
+    return execFileSync("git", ["--git-dir", process.env.FAKE_REMOTE, "rev-parse", `refs/heads/${branch}`], { encoding: "utf8", stdio: "pipe" }).trim();
+  } catch {
+    return null;
+  }
+};
+const find = (number) => state.prs.find((pr) => pr.number === Number(number));
+state.calls.push(line);
+save();
+
+if (line === "stack --version" || line === "auth status") process.exit(0);
+if (line.startsWith("api graphql")) {
+  const query = args.find((arg) => arg.startsWith("query="));
+  const repository = {};
+  for (const [, key, branch] of query.matchAll(/(b\d+): pullRequests\(headRefName: "([^"]+)"/g)) {
+    const nodes = state.prs.filter((pr) => pr.branch === branch).map((pr) => ({ ...pr, headRefOid: pr.headRefOid ?? headOf(branch), isCrossRepository: false }));
+    repository[key] = { nodes: nodes.reverse() };
+  }
+  console.log(JSON.stringify({ data: { repository } }));
+} else if (line.includes("/stacks?")) {
+  console.log(JSON.stringify([state.stacks.map((stack) => ({ number: stack.number, pull_requests: stack.prs.map((number) => ({ number, state: find(number).state === "OPEN" ? "open" : "closed" })) }))]));
+} else if (line.startsWith("api --silent -X PATCH")) {
+  find(line.match(/pulls\/(\d+)/)[1]).baseRefName = line.match(/base=(.+)$/)[1];
+  save();
+} else if (line.startsWith("pr create")) {
+  const number = state.prs.length + 1;
+  const url = `https://github.com/acme/app/pull/${number}`;
+  state.prs.push({ number, url, branch: option("--head"), baseRefName: option("--base"), title: option("--title"), body: option("--body"), state: "OPEN", isDraft: args.includes("--draft"), mergeCommit: null });
+  save();
+  console.log(url);
+} else if (line.startsWith("pr ready")) {
+  find(args[2].split("/").at(-1)).isDraft = false;
+  save();
+} else if (line.startsWith("stack link")) {
+  const numbers = args.slice(2).map(Number);
+  let stack = state.stacks.find((candidate) => candidate.number === numbers[0]);
+  if (stack) numbers.shift();
+  else state.stacks.push((stack = { number: 100 + state.stacks.length, prs: [] }));
+  for (const number of numbers) if (!stack.prs.includes(number)) stack.prs.push(number);
+  save();
+} else {
+  console.error(`fake gh does not know: ${line}`);
+  process.exit(1);
+}

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the command of `git` on the local remote, so that tests can use a github.com URL.
+for command in "$@"; do :; done
+cd "$FAKE_SSH_ROOT" && eval "$command"

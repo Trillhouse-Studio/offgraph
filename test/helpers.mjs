@@ -20,7 +20,8 @@ export function createSandbox(t) {
   writeFileSync(stateFile, JSON.stringify({ prs: [], stacks: [], calls: [] }));
 
   const env = {
-    PATH: `${FAKE_BIN}:${process.env.PATH}`,
+    // Leave out a wrapper that `offgraph enable` installed on this machine.
+    PATH: [FAKE_BIN, ...process.env.PATH.split(":").filter((directory) => !directory.endsWith("/.offgraph/bin"))].join(":"),
     HOME: home,
     XDG_CONFIG_HOME: path.join(home, ".config"),
     SHELL: "/bin/zsh",

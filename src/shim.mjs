@@ -70,11 +70,13 @@ case "$target" in
     ;;
 esac
 
+marker=${quote(MARKER.slice(2))}
 old_ifs=$IFS
 IFS=:
 for directory in $PATH; do
   candidate="\${directory:-.}/gt"
-  if [ -f "$candidate" ] && [ -x "$candidate" ] && ! [ "$candidate" -ef "$0" ]; then
+  # Skip each offgraph wrapper, not only this one: two of them would call each other forever.
+  if [ -f "$candidate" ] && [ -x "$candidate" ] && ! head -c 200 "$candidate" | grep -q "$marker"; then
     IFS=$old_ifs
     exec "$candidate" "$@"
   fi

@@ -37,6 +37,17 @@ test("enable sends submit and sync to offgraph and everything else to gt; disabl
   assert.doesNotMatch(gt("sync", "--help").output, /Usage: gt sync \[options\]/);
 });
 
+test("two wrappers on PATH pass a command to the real gt, and do not call each other", (t) => {
+  const s = createSandbox(t);
+  s.offgraph("enable", "--no-modify-shell");
+  const second = path.join(s.root, "second-home");
+  s.exec(process.execPath, [new URL("../bin/offgraph.mjs", import.meta.url).pathname, "enable", "--no-modify-shell"], { env: { HOME: second } });
+  const env = { PATH: `${s.home}/.offgraph/bin:${second}/.offgraph/bin:${s.env.PATH}` };
+  const result = s.exec("perl", ["-e", "alarm 10; exec @ARGV", "gt", "--version"], { env });
+  assert.equal(result.code, 0, result.output);
+  assert.equal(result.out, s.gt("--version"));
+});
+
 test("the wrapper follows the aliases of the user", (t) => {
   const s = createSandbox(t);
   s.offgraph("enable", "--no-modify-shell");

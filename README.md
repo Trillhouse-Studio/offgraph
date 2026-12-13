@@ -24,7 +24,7 @@ You need macOS or Linux, and:
 - The GitHub stack extension: `gh extension install github/gh-stack`
 
 ```sh
-npm install -g github:Trillhouse-Studio/offgraph
+npm install -g offgraph
 offgraph doctor   # check the list above
 offgraph enable   # make `gt submit` and `gt sync` use offgraph
 ```

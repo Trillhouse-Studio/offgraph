@@ -2,13 +2,40 @@
   "name": "offgraph",
   "version": "0.1.0",
   "description": "Keep the Graphite CLI for local stacks. Submit and sync them through GitHub's own stacked pull requests.",
-  "keywords": ["stacked-prs", "stacked-diffs", "pull-requests", "graphite", "gh-stack", "git", "cli"],
+  "keywords": [
+    "stacked-prs",
+    "stacked-diffs",
+    "pull-requests",
+    "graphite",
+    "gh-stack",
+    "git",
+    "cli"
+  ],
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/Trillhouse-Studio/offgraph.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Trillhouse-Studio/offgraph.git"
+  },
   "type": "module",
-  "bin": { "offgraph": "bin/offgraph.mjs" },
-  "files": ["bin", "src"],
-  "engines": { "node": ">=22.13" },
-  "os": ["darwin", "linux"],
-  "scripts": { "test": "node --no-warnings --test test/*.test.mjs" }
+  "bin": {
+    "offgraph": "bin/offgraph.mjs"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "scripts": {
+    "test": "node --no-warnings --test test/*.test.mjs"
+  },
+  "homepage": "https://github.com/Trillhouse-Studio/offgraph#readme",
+  "bugs": {
+    "url": "https://github.com/Trillhouse-Studio/offgraph/issues"
+  }
 }
